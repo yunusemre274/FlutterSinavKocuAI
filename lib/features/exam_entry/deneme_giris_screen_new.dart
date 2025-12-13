@@ -612,10 +612,56 @@ class _NumberInputFieldState extends State<_NumberInputField> {
 
 /// Sonuç Modal Penceresi
 /// Sonuç Modal Penceresi
-class _ResultModal extends StatelessWidget {
+class _ResultModal extends StatefulWidget {
   final ExamResult result;
 
   const _ResultModal({required this.result});
+
+  @override
+  State<_ResultModal> createState() => _ResultModalState();
+}
+
+class _ResultModalState extends State<_ResultModal> {
+  bool _isSaving = false;
+
+  Future<void> _saveResult() async {
+    setState(() => _isSaving = true);
+
+    try {
+      final localStorageService = LocalStorageService();
+
+      await localStorageService.saveExamResult(
+        result: widget.result,
+        userId: 'demo_user', // Will be replaced with actual auth later
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✅ Sonuç başarıyla kaydedildi!'),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ Hata: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -669,7 +715,7 @@ class _ResultModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        result.examType,
+                        widget.result.examType,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w600,
@@ -678,14 +724,26 @@ class _ResultModal extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Kapat Butonu
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
+                // Kaydet Butonu
+                ElevatedButton.icon(
+                  onPressed: _isSaving ? null : _saveResult,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(_isSaving ? 'Kaydediliyor...' : 'Kaydet'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.colorScheme.onPrimary,
+                  ),
                 ),
+                const SizedBox(width: 8),
                 IconButton(
-                  onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
@@ -734,11 +792,9 @@ class _ResultModal extends StatelessWidget {
                       _ScoreRow('TYT Yerleştirme Puanı',
                           '${(result.yerlestirmePuanTyt ?? 0).toStringAsFixed(2)} / 560'),
                       _ScoreRow('Ham Sıralaması',
-                          result.hamSiralamasiTyt ?? 'Hesaplanamıyor'),
-                      _ScoreRow(
-                          'Yerleştirme Sıralaması',
-                          result.yerlestirmeSiralamasiTyt ??
-                              'Hesaplanamıyor'),
+                          widget.result.hamSiralamasiTyt ?? 'Hesaplanamıyor'),
+                      _ScoreRow('Yerleştirme Sıralaması',
+                          widget.result.yerlestirmeSiralamasiTyt ?? 'Hesaplanamıyor'),
                       const SizedBox(height: 8),
                       Text(
                         '* OBP Katkısı: ${(result.obpGirisDegeri * 0.12).toStringAsFixed(2)} puan',
@@ -870,12 +926,10 @@ class _ResultModal extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              itemCount: result.subjectResults.length,
+              itemCount: widget.result.subjectResults.length,
               itemBuilder: (context, index) {
-                final subjectName =
-                    result.subjectResults.keys.elementAt(index);
-                final subjectResult =
-                    result.subjectResults[subjectName]!;
+                final subjectName = widget.result.subjectResults.keys.elementAt(index);
+                final subjectResult = widget.result.subjectResults[subjectName]!;
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -949,3 +1003,4 @@ class _ScoreRow extends StatelessWidget {
     );
   }
 }
+

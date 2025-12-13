@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/providers/theme_provider.dart';
 import 'features/exam_entry/deneme_giris_screen_new.dart';
+import 'features/analytics/analytics_screen.dart';
 import 'features/pomodoro/pomodoro_city_screen.dart';
 import 'features/calendar/calendar_screen.dart';
 import 'features/ai_chat/ai_chat_screen.dart';
@@ -124,15 +125,6 @@ class _MainScreenState extends State<MainScreen> {
 }
 
 // Placeholder screens (bunları ileride dolduracağız)
-class AnalyticsScreen extends StatelessWidget {
-  const AnalyticsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(child: Text('Analiz Ekranı'));
-  }
-}
-
 class ProgressChartsScreen extends StatelessWidget {
   const ProgressChartsScreen({super.key});
 
